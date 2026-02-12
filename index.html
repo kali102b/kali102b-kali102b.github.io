@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal for Eshita 💕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+        #intro {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            z-index: 20;
+            transition: opacity 1.5s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        #intro h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3.8rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        #intro p { font-size: 1.3rem; opacity: 0.9; }
+        #intro.hide { opacity: 0; }
+        #bgVideo {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -3;
+            display: none;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,182,193,0.35), rgba(255,105,180,0.25));
+            z-index: -2;
+            display: none;
+        }
+        #sparkleContainer, #floatingHearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .glass-card {
+            position: relative;
+            z-index: 5;
+            max-width: 90%;
+            margin: 1.5rem auto;
+            padding: 2.5rem 1.8rem;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 30px;
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 35px rgba(255, 105, 180, 0.25);
+            text-align: center;
+            animation: fadeIn 1.2s ease-out;
+            overflow: hidden;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        #typedText {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            min-height: 4.5rem;
+            color: #fff;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+        }
+        #proposalQuestion {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            margin: 1.8rem 0;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            text-shadow: 0 0 18px rgba(255, 182, 193, 0.85);
+        }
+        .memory-reel {
+            display: flex;
+            gap: 1.2rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+            margin: 1.5rem 0;
+        }
+        .memory-frame {
+            flex: 0 0 220px;
+            height: 280px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        .memory-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            font-size: 0.95rem;
+            padding: 0.7rem;
+            text-align: center;
+            font-weight: 500;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 1.1rem 2.8rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.35s ease;
+        }
+        #yesBtn {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #333;
+            box-shadow: 0 6px 18px rgba(255, 105, 180, 0.4);
+        }
+        #yesBtn:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 28px rgba(255, 105, 180, 0.85);
+        }
+        #noBtn {
+            background: linear-gradient(135deg, #a8e6cf, #88d8a3);
+            color: #333;
+        }
+        #celebration {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .emoji {
+            font-size: 5rem;
+            position: absolute;
+            transition: all 1.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            opacity: 0;
+        }
+        .appear { animation: appear 1s ease forwards; }
+        @keyframes appear { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .boy { left: 65%; top: 42%; }
+        .girl { left: 25%; top: 42%; }
+        .arrow {
+            left: 10%;
+            top: 47%;
+            font-size: 4.5rem;
+            animation: flyToCenter 2.6s ease-in-out forwards;
+        }
+        @keyframes flyToCenter {
+            0% { left: 10%; transform: rotate(0deg); opacity: 0; }
+            100% { left: 45%; transform: rotate(12deg); opacity: 1; }
+        }
+        .ring {
+            top: 28%;
+            left: 48%;
+            font-size: 6.5rem;
+            animation: spin 4s linear infinite, appear 1s ease;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .kiss {
+            top: 22%;
+            left: 48%;
+            font-size: 4.5rem;
+            animation: appear 1s ease, floatKiss 2s ease infinite;
+        }
+        @keyframes floatKiss {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .final-text {
+            position: absolute;
+            top: 62%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Pacifico', cursive;
+            font-size: 3.8rem;
+            color: #fff;
+            text-shadow: 0 0 22px rgba(255, 182, 193, 0.9);
+            opacity: 0;
+        }
+        @keyframes explode {
+            0% { transform: scale(0) translate(0, 0); opacity: 1; }
+            100% { transform: scale(1) translate(var(--dx), var(--dy)); opacity: 0; }
+        }
+        .sparkle {
+            position: absolute;
+            font-size: 1.6rem;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        .floating-heart {
+            position: absolute;
+            font-size: 1.3rem;
+            animation: floatUp linear infinite;
+            opacity: 0.6;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @media (max-width: 768px) {
+            #intro h1 { font-size: 2.8rem; }
+            #intro p { font-size: 1.1rem; }
+            #proposalQuestion { font-size: 2rem; }
+            .glass-card { padding: 2rem 1.5rem; }
+            .memory-frame { flex: 0 0 180px; height: 240px; }
+            button { padding: 0.9rem 2.2rem; font-size: 1.1rem; }
+            .emoji { font-size: 4rem; }
+            .ring { font-size: 5rem; }
+            .final-text { font-size: 3rem; }
+        }
+        @media (max-width: 480px) {
+            .buttons { flex-direction: column; gap: 1.5rem; }
+            .memory-reel { gap: 0.8rem; }
+            .memory-frame { flex: 0 0 160px; height: 210px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="intro">
+        <h1>Tap To See My Proposal 💍💕</h1>
+        <p>Touch the screen to begin</p>
+    </div>
+
+    <video id="bgVideo" loop muted playsinline>
+        <source src="saad.mp4.mp4" type="video/mp4">
+    </video>
+    <div class="overlay" id="overlay"></div>
+    <div id="sparkleContainer"></div>
+    <div id="floatingHearts"></div>
+
+    <div id="main" style="display: none; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="glass-card">
+            <div id="typedText"></div>
+
+            <!-- Memory Reel with your exact captions -->
+            <div class="memory-reel" id="memoryReel">
+                <div class="memory-frame"><img src="photo1.jpg.jpg" alt="Frame 1"><div class="caption">The First Smile</div></div>
+                <div class="memory-frame"><img src="photo2.jpg.jpg" alt="Frame 2"><div class="caption">Our First Laugh</div></div>
+                <div class="memory-frame"><img src="photo3.jpg.jpg" alt="Frame 3"><div class="caption">That Special Day</div></div>
+                <div class="memory-frame"><img src="photo4.jpg.jpg" alt="Frame 4"><div class="caption">When Everything Changed</div></div>
+                <div class="memory-frame"><img src="photo5.jpg.jpg" alt="Frame 5"><div class="caption">The Moment I Knew</div></div>
+                <div class="memory-frame"><img src="photo6.jpg.jpg" alt="Frame 6"><div class="caption">Our Adventures</div></div>
+                <div class="memory-frame"><img src="photo7.jpg.jpg" alt="Frame 7"><div class="caption">The Way You Look at Me</div></div>
+                <div class="memory-frame"><img src="photo8.jpg.jpg" alt="Frame 8"><div class="caption">Every Small Memory</div></div>
+                <div class="memory-frame"><img src="photo9.jpg.jpg" alt="Frame 9"><div class="caption">All the Dreams</div></div>
+                <div class="memory-frame"><img src="photo10.jpg.jpg" alt="Frame 10"><div class="caption">Our Forever Begins…</div></div>
+            </div>
+
+            <div id="proposalQuestion">Will you marry me and stay by my side forever? 💍🥺</div>
+            <div class="buttons">
+                <button id="yesBtn">Yes 💕</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="celebration"></div>
+
+    <audio id="bgAudio" loop>
+        <source src="perfect1.mp3.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let started = false;
+        const intro = document.getElementById('intro');
+        const typedText = document.getElementById('typedText');
+        const proposalQuestion = document.getElementById('proposalQuestion');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const video = document.getElementById('bgVideo');
+        const audio = document.getElementById('bgAudio');
+        const celebration = document.getElementById('celebration');
+
+        const fullText = "Every memory with you feels like a dream... You are the calm in my chaos, the smile in my mornings, and the love I want forever...";
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < fullText.length) {
+                typedText.innerHTML += fullText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 60);
+            } else {
+                proposalQuestion.style.opacity = '1';
+            }
+        }
+
+        function fadeInAudio() {
+            audio.volume = 0;
+            audio.play().catch(() => {});
+            const fade = setInterval(() => {
+                audio.volume += 0.08;
+                if (audio.volume >= 0.9) {
+                    audio.volume = 1;
+                    clearInterval(fade);
+                }
+            }, 250);
+        }
+
+        function startSparkles() {
+            const cont = document.getElementById('sparkleContainer');
+            for (let i = 0; i < 45; i++) {
+                const sp = document.createElement('div');
+                sp.classList.add('sparkle');
+                sp.innerText = '✨';
+                sp.style.left = `${Math.random() * 100}vw`;
+                sp.style.animationDelay = `${Math.random() * 10}s`;
+                sp.style.animationDuration = `${Math.random() * 6 + 8}s`;
+                cont.appendChild(sp);
+            }
+        }
+
+        function startFloatingHearts() {
+            const cont = document.getElementById('floatingHearts');
+            for (let i = 0; i < 18; i++) {
+                const fh = document.createElement('div');
+                fh.classList.add('floating-heart');
+                fh.innerText = '💖';
+                fh.style.left = `${Math.random() * 100}vw`;
+                fh.style.animationDelay = `${Math.random() * 12}s`;
+                fh.style.animationDuration = `${Math.random() * 8 + 10}s`;
+                cont.appendChild(fh);
+            }
+        }
+
+        function addMoreSparkles() {
+            const cont = document.getElementById('sparkleContainer');
+            for (let i = 0; i < 25; i++) {
+                const sp = document.createElement('div');
+                sp.classList.add('sparkle');
+                sp.innerText = '✨';
+                sp.style.left = `${Math.random() * 100}vw`;
+                sp.style.animationDelay = '0s';
+                sp.style.animationDuration = `${Math.random() * 4 + 6}s`;
+                cont.appendChild(sp);
+            }
+        }
+
+        function createHeartExplosion() {
+            for (let i = 0; i < 35; i++) {
+                const h = document.createElement('div');
+                h.innerText = '💖';
+                h.style.position = 'absolute';
+                h.style.left = '50%';
+                h.style.top = '50%';
+                h.style.fontSize = '3.5rem';
+                h.style.pointerEvents = 'none';
+                const angle = Math.random() * 360;
+                const dist = 120 + Math.random() * 250;
+                const dx = Math.cos(angle * Math.PI / 180) * dist;
+                const dy = Math.sin(angle * Math.PI / 180) * dist;
+                h.style.setProperty('--dx', `${dx}px`);
+                h.style.setProperty('--dy', `${dy}px`);
+                h.style.animation = 'explode 2.2s ease-out forwards';
+                celebration.appendChild(h);
+                setTimeout(() => h.remove(), 2500);
+            }
+        }
+
+        function startCelebration() {
+            celebration.style.display = 'block';
+            const girl = document.createElement('div');
+            girl.classList.add('emoji', 'girl', 'appear');
+            girl.innerText = '😊';
+            celebration.appendChild(girl);
+
+            const boy = document.createElement('div');
+            boy.classList.add('emoji', 'boy', 'appear');
+            boy.innerText = '🥺';
+            celebration.appendChild(boy);
+
+            const arrow = document.createElement('div');
+            arrow.classList.add('emoji', 'arrow');
+            arrow.innerText = '💘';
+            celebration.appendChild(arrow);
+
+            setTimeout(() => {
+                boy.style.left = '42%';
+                girl.style.left = '52%';
+            }, 2800);
+
+            setTimeout(() => {
+                const ring = document.createElement('div');
+                ring.classList.add('emoji', 'ring');
+                ring.innerText = '💍';
+                celebration.appendChild(ring);
+            }, 4800);
+
+            setTimeout(() => {
+                boy.style.left = '47%';
+                girl.style.left = '53%';
+                boy.classList.add('bounce');
+                girl.classList.add('bounce');
+            }, 6500);
+
+            setTimeout(() => {
+                const kiss = document.createElement('div');
+                kiss.classList.add('emoji', 'kiss');
+                kiss.innerText = '💋';
+                celebration.appendChild(kiss);
+            }, 8000);
+
+            setTimeout(() => {
+                createHeartExplosion();
+                addMoreSparkles();
+            }, 9000);
+
+            setTimeout(() => {
+                const final = document.createElement('div');
+                final.classList.add('final-text');
+                final.innerText = 'We are officially forever 💕✨';
+                final.style.animation = 'appear 1.2s ease forwards';
+                celebration.appendChild(final);
+            }, 11500);
+        }
+
+        function startProposal(e) {
+            if (started) return;
+            started = true;
+            if (e) e.preventDefault();
+            intro.classList.add('hide');
+            setTimeout(() => {
+                intro.style.display = 'none';
+                video.style.display = 'block';
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('main').style.display = 'flex';
+                video.play().catch(() => {});
+                fadeInAudio();
+                startSparkles();
+                startFloatingHearts();
+                typeWriter();
+
+                // Auto-scroll memory reel slowly
+                const reel = document.getElementById('memoryReel');
+                let scrollAmount = 0;
+                const slideTimer = setInterval(() => {
+                    scrollAmount += 1;
+                    reel.scrollLeft = scrollAmount;
+                    if (scrollAmount >= reel.scrollWidth - reel.clientWidth) {
+                        clearInterval(slideTimer);
+                    }
+                }, 50);
+            }, 1600);
+        }
+
+        intro.addEventListener('click', startProposal);
+        intro.addEventListener('touchstart', startProposal);
+
+        yesBtn.addEventListener('click', () => {
+            document.getElementById('main').style.display = 'none';
+            startCelebration();
+        });
+
+        noBtn.addEventListener('mouseenter', () => {
+            const x = (Math.random() * 70 - 35);
+            const y = (Math.random() * 60 - 30);
+            noBtn.style.transform = `translate(${x}vw, ${y}vh)`;
+        });
+    </script>
+</body>
+</html>
